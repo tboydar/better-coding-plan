@@ -18,20 +18,20 @@ The live usage dashboard this project references: **https://dar-llm-usage.pages.
 
 ## Repo layout
 
-Local checkout: `/Users/eugene/cc/better-coding-plan`
+Local checkout: the repository root (use the actual local clone path).
 
 ```
 README.md                     # overview + highlights
 docs/by-country/              # per-country plan details (us/cn/jp/kr/in/eu/tw/others.md)
 docs/comparison/global.md     # cross-country value ranking
 docs/analysis/recommendations.md  # value analysis + recommendations
-research/raw/                 # raw felo JSON results (slug.json + slug.json.txt)
+research/raw/                 # raw felo JSON results (<slug>.json and <slug>-daily-<date>.json)
 scripts/
   search.sh                   # single felo query -> research/raw/<slug>.json
   fetch_official_prices.sh    # NON-LLM: curl official pricing pages -> research/official-prices/
-  run_searches.sh             # batch runner (throttled, retries)
+  run_searches.sh             # batch runner (limited concurrency)
   queries.txt                 # persistent query pool:  query|slug
-  daily_collect.sh            # daily entrypoint: fetch_official_prices + optional slice (launchd)
+  daily_collect.sh            # daily entrypoint: felo slice + official prices + summary + commit/push
 updates/                      # dated changelog (updates/YYYY-MM-DD.md)
 research/official-prices/     # NON-LLM official price snapshots (YYYY-MM-DD.json)
 ```
@@ -44,7 +44,7 @@ LLM budget is for the plans being monitored; price collection must not burn toke
 1. `scripts/fetch_official_prices.sh` curls official pricing pages (GitHub, Cursor,
    Windsurf, Anthropic/Claude; unsupported for OpenAI 403 / Mistral / Google JS) and
    stores a normalized JSON snapshot at `research/official-prices/YYYY-MM-DD.json`.
-   It diffs against the previous snapshot (SQLite JSON) and prints additions/removals.
+   It diffs against the previous JSON snapshot and prints additions/removals.
 2. Run it via `scripts/daily_collect.sh` (invoked by launchd), or manually:
    `./scripts/fetch_official_prices.sh`.
 3. Only use felo where a human-readable comparison / analysis is needed (news, new
@@ -53,17 +53,18 @@ LLM budget is for the plans being monitored; price collection must not burn toke
 ## Daily pipeline (what to do when asked to "run the daily collection")
 
 1. Read the latest update log: `updates/` newest file — understand what was last collected.
-2. Run `scripts/fetch_official_prices.sh` first (NON-LLM price snapshots + diff).
-3. Optionally run `scripts/daily_collect.sh` for the felo news slice (throttled).
+2. Run `scripts/daily_collect.sh --no-push` (it runs the felo news slice, official-price
+   snapshots, diff, and summary without committing). Use `scripts/fetch_official_prices.sh`
+   alone only when the felo slice is not needed.
 4. Summarize: append a new dated section `updates/YYYY-MM-DD.md` (or update README
    highlights if a meaningful finding appears — new plan, big price change, deal).
-4. Update docs when a recurring plan changed materially:
+5. Update docs when a recurring plan changed materially:
    - price/quota changes → `docs/by-country/<country>.md`
    - new top-value plan → `docs/analysis/recommendations.md` + `README.md` highlights
    - cross-country comparison shifts → `docs/comparison/global.md`
-5. Commit and push to `origin/main` (repo is public; keep diffs tidy, one logical commit):
+6. Commit and push to `origin/main` (repo is public; keep diffs tidy, one logical commit):
    ```bash
-   cd /Users/eugene/cc/better-coding-plan
+   cd /path/to/better-coding-plan
    git add -A
    git commit -m "chore(updates): daily research YYYY-MM-DD"
    git push
@@ -74,8 +75,8 @@ LLM budget is for the plans being monitored; price collection must not burn toke
 For deeper research (new country, verify a price, compare a vendor):
 
 1. Add queries to `scripts/queries.txt` (one per line, format `natural-language-query|slug`).
-2. Run `./scripts/run_searches.sh scripts/queries.txt` (throttled, retriable).
-3. Read raw answers from `research/raw/<slug>.json.txt` (ASCII extraction) or the JSON.
+2. Run `./scripts/run_searches.sh scripts/queries.txt` (limited concurrency).
+3. Read raw answers from `research/raw/<slug>.json`.
 4. Synthesize into `docs/by-country/*.md` following the existing per-country template
    (summary table at top: price / quota / value notes; detailed sections; sources footer).
 5. Flag high-value changes in README highlights and `updates/`.
@@ -89,11 +90,11 @@ For deeper research (new country, verify a price, compare a vendor):
   `~/.zshrc` (`FELO_API_KEY="..."`; scripts auto-load it). Felo consumes the user's own
   plan (OK per user preference), but keep it minimal — price data lives in the curl path.
 - Rate limit: felo **5/min per key, 15/min per user** — always throttle, retry on RATE_LIMITED.
-- Git: SSH key for `git@github.com` works for `tboydar`; repo: `tboydar/better-coding-plan`.
+- Git: use the configured remote and credentials for `tboydar/better-coding-plan`.
 - Daily schedule (launchd): `~/Library/LaunchAgents/com.eugene.better-coding-plan.plist`
-  calls `scripts/daily_collect.sh` (see references/setup.md for install steps).
+  calls `scripts/daily_collect.sh` (see `setup.md` in this directory for install steps).
 
 ## References
 
-- `references/setup.md` — launchd install/uninstall, query pool management,
+- `setup.md` — launchd install/uninstall, query pool management,
   official-price fetch details, troubleshooting.

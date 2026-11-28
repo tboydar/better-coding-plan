@@ -6,13 +6,13 @@
 
 | 方案 | 月費 | 核心內容 | 性價比心得 |
 |------|------|----------|-----------|
-| **OpenCode Go** | $10（首月$5） | 5h $12 / 週 $30 / 月 $60 API 值（約 6 倍報酬率），18+ 模型 | 目前夜價格王 |
+| **OpenCode Go** | $10（首月$5） | 5h $12 / 週 $30 / 月 $60 API 值（約 6 倍報酬率），18+ 模型 | 目前價格王 |
 | **Command Code GOAT** | $10 | 70 credits（約 7 倍價值），30+ 模型 | 次便宜王 |
 | **GitHub Copilot Pro** | $10 | 1,500 credits（$15 值）+ 無限 inline 補全 | 入門首選 |
 | **GitHub Copilot Pro+** | $39 | 7,000 credits（$70 值） | 中度用戶升級 |
 | **Cursor Pro** | $20（年$16） | $20 credits + 無限 Tab 補全 | 日常 IDE 主力 |
 | **ChatGPT Plus** | $20 | Codex 有限 + 全套 GPT | 綁 ChatGPT 生態 |
-| **Claude Pro** | $20（年$17） | 5h 約 40–45 msgs | 聊天+GDBG |
+| **Claude Pro** | $20（年$17） | 5h 約 40–45 msgs | 聊天+除錯 |
 | **Mistral Le Chat Pro** | $14.99 | 6x 額度 + $15 API 積分 | 歐洲最便宜，被低估 |
 | **Windsurf Pro** | $20 | 日/週配額制 + 無限 Tab | 2026-03 改版 |
 | **Muse Code Everyday** | $5 | 5h 約 10–50 reqs | Meta 新血，超低價入門 |
@@ -103,7 +103,7 @@
 - **Everyday $5/mo**：5h 約 10–50 reqs、Muse Spark 1.2
 - **High Usage $15/mo**：3 倍 Everyday
 - **Power $50/mo**：10 倍 Everyday、早期功能
-- API 按量：in $1.25/M、out $4.25/M；**Contributor 層 in $0.10/M、out $0.20/M**（用資料換價，激便��但會訓練你的 code）
+- API 按量：in $1.25/M、out $4.25/M；**Contributor 層 in $0.10/M、out $0.20/M**（用資料換價，極便宜但會訓練你的 code）
 - 與 Meta Muse（消費級）是不同產品
 
 ### Mistral Le Chat Pro（歐洲，但國際可用）

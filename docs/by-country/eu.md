@@ -34,7 +34,7 @@
 
 ### 其他歐洲方案觀察
 - Mistral 是唯一「歐洲本地」的大模型重度玩家；其餘（OpenAI/Anthropic/Google）皆美國
-- European 企業若要求 on-shore 資料，Mistral/自主部屬（Llama 開放模型）是考量點
+- 歐洲企業若要求資料留在境內，Mistral/自主部署（Llama 開放模型）是考量點
 
 ---
 

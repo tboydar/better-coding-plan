@@ -35,7 +35,7 @@
 - **Fugu Ultra 按量**：in $5/M、out $30/M（>272K context 升到 $10/$45）；緩存 in $0.50/M
 
 ### 國際服務（日圓換算約）
-- GitHub Copilot Pro ¥1,500 / Pro+ ¥5,850 / Max ¥15,000 / Business ¥2,800（黃色から）
+- GitHub Copilot Pro ¥1,500 / Pro+ ¥5,850 / Max ¥15,000 / Business ¥2,800
 - Cursor Pro ¥3,000（年 ¥2,400）/ Pro+ ¥8,750
 - ChatGPT Plus ¥3,000 / Pro 5x ¥14,000 / **Pro 20x ¥28,000**
 - Claude Pro ¥3,000 / Max 5x ¥14,500 / Max 20x ¥29,000（日圓在地定價可能不同，以官網為準）

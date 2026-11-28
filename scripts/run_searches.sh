@@ -1,6 +1,6 @@
 #!/bin/bash
-# Run several search queries with limited concurrency + retry
-# Usage: ./scripts/run_searches.sh < queryfile (one query|slug per tab)
+# Run several search queries with limited concurrency
+# Usage: ./scripts/run_searches.sh <queryfile> (one query|slug per line)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export FELO_API_KEY="${FELO_API_KEY:-}"

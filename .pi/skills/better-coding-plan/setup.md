@@ -3,15 +3,15 @@
 > 2026-09-30：**價格抓取改為非 LLM**。官方定價頁用 curl 直接抓（零 token），
 > felo 僅保留給新聞/新方案分析（用使用者自己的 plan，可接受）。
 
-Target repo: `/Users/eugene/cc/better-coding-plan` → `https://github.com/tboydar/better-coding-plan` (public)
+Target repo: `<local clone path>` → `https://github.com/tboydar/better-coding-plan` (public)
 
 ## Components
 
 | Piece | Path | Purpose |
 |-------|------|---------|
-| Skill | `~/.pi/agent/skills/better-coding-plan/SKILL.md` | Agent instructions for manual runs |
+| Skill | `.pi/skills/better-coding-plan/SKILL.md` | Agent instructions for manual runs |
 | Query pool | `scripts/queries.txt` | `query|slug` one per line, edited to add/remove topics |
-| Collector | `scripts/daily_collect.sh` | daily run: official-price fetch + summary + commit + push |
+| Collector | `scripts/daily_collect.sh` | daily run: felo slice + official-price fetch + summary + commit + push |
 | Non-LLM price | `scripts/fetch_official_prices.sh` | curl official pricing pages -> research/official-prices/ |
 | Scheduler | `~/Library/LaunchAgents/com.eugene.better-coding-plan.plist` | runs collector every day 08:30 |
 | Logs | `~/Library/Logs/better-coding-plan*.log` | stdout / stderr |
@@ -27,7 +27,7 @@ launchctl list | grep better-coding      # should show the label
 ## Manual run
 
 ```bash
-cd /Users/eugene/cc/better-coding-plan
+cd /path/to/better-coding-plan
 ./scripts/daily_collect.sh --dry-run              # preview today's query slice
 ./scripts/daily_collect.sh --no-push              # collect + summarize, no git push
 ./scripts/daily_collect.sh --date 2026-10-05      # any date (UTC)
@@ -55,8 +55,8 @@ The script is self-contained (launchd has no shell env): it resets `HOME`, prepe
 ## Troubleshooting
 
 - **Nothing pushed**: check `~/Library/Logs/better-coding-plan-error.log`; verify
-  `git remote -v` (origin = `git@github.com:tboydar/better-coding-plan.git`) and that the
-  SSH key works (`ssh -T git@github.com` prints `Hi tboydar!`).
+  `git remote -v` points at `tboydar/better-coding-plan`; when using SSH, verify that the
+  key works (`ssh -T git@github.com` prints `Hi tboydar!`).
 - **Empty Pool**: `scripts/queries.txt` missing or all commented → add lines.
 - **Wrong date slice**: dates are UTC; `--date` forces a specific day.
-- **Commit identity**: repo-local `user.name`/`user.email` are set (`Dar`/`tboydar@gmail.com`).
+- **Commit identity**: if committing fails, check `git config user.name` and `git config user.email`; do not assume they are repo-local.

@@ -38,7 +38,7 @@
 
 ### 🥇 立即可做（省錢多、風險低）
 1. **Cursor Ultra $200 → Pro $20 或 Pro+ $60**
-   - 依據：dashboard 顯示 Cursor 用量 2%，Ultra 的 $400 池根本��不到
+   - 依據：dashboard 顯示 Cursor 用量 2%，Ultra 的 $400 池根本用不到
    - 月省 **$140–180**
 
 2. **評估 Copilot：Pro+ $39 → Copilot Max $100 或適度分流**

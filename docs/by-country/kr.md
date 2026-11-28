@@ -5,7 +5,7 @@
 ## 現況
 
 - **Naver HyperCLOVA X**：韓語特化 tokenizer 的模型家族；有 **CLOVA Studio** 開發工具，但訂閱價格資訊公開稀少，以企業方案/API 為主
-- **Coupang Code Plan**：無搜尋到任何相關方案
+- **Coupang Code Plan**：未搜尋到任何相關方案
 - 本地定價：國際服務以美元計，韓國使用者以 KRW 支付，通常含 10% VAT
 
 ## 推薦方案（以美元計）

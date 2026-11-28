@@ -1,5 +1,5 @@
 #!/bin/bash
-# Search one query via felo-cli and save raw JSON to research/<slug>.json
+# Search one query via felo-cli and save raw JSON to research/raw/<slug>.json
 # Usage: ./scripts/search.sh "<query>" <slug>
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -5,9 +5,23 @@
 **Repo**: `tboydar/better-coding-plan`（public）
 **用量監控 dashboard**: https://dar-llm-usage.pages.dev/
 
-## 這專案在幹嘛
+## 專案簡介
 
-使用者目前每個月在 AI 訂閱上花費粗估 **$700–900**，dashboard 追蹤了 14+ 個服務。本專案透過持續的網路搜尋，把各國（美國/中國/日本/韓國/印度/歐洲/台灣/東南亞/澳洲/巴西）的 coding plan 價格、額度、模型品質整理出來，找出「同樣的錢能買到更多」的方案，並對照實際用量給出最佳化建議。
+這是一個持續更新的研究型 repo，而不是單一可安裝的應用程式。它把 AI 編碼訂閱的資料分成三層：
+
+1. **官方價格快照**：用 `curl` 直接抓官方定價頁，不消耗 LLM token。
+2. **網路研究原始資料**：用 felo 搜尋新方案、地區價格、額度規則與使用者回報。
+3. **人工整理後的文件**：按國家、跨國比較、實際訂閱建議分層整理，方便快速決策。
+
+使用者目前每月在 AI 訂閱上花費粗估 **$700–900**，dashboard 追蹤 14+ 個服務。本專案的重點不是單純收集價格，而是對照實際用量，判斷哪些方案撞牆、哪些方案閒置，以及同樣預算能否買到更多可用額度。
+
+## 功能亮點
+
+- **跨國比較**：整理美國、中國、日本、韓國、印度、歐洲、台灣、東南亞、澳洲、巴西等市場。
+- **官方價格快照**：`research/official-prices/YYYY-MM-DD.json` 保存每日官方頁面抽取結果，並與前一天比較。
+- **每日輪換查詢**：`scripts/queries.txt` 維護查詢池，`daily_collect.sh` 依日期輪換取一小批，降低重複與 felo 限流風險。
+- **原始資料可追溯**：`research/raw/` 保存 felo 回傳 JSON，整理後結論可回查來源。
+- **實際用量導向**：`docs/analysis/recommendations.md` 對照 dashboard 中的真實使用率，而非只看官方宣稱額度。
 
 ## 推薦重點（2026-09）
 
@@ -20,63 +34,123 @@
 | 🏆 DIY 最省 | **DeepSeek + Cline/Aider** | 按量極低單價 |
 | ⚠️ 已失去優勢 | **GLM Coding Plan** | 2026-08 大漲 261% |
 
-詳細建議見 [docs/analysis/recommendations.md](docs/analysis/recommendations.md)
+詳細建議見 [docs/analysis/recommendations.md](docs/analysis/recommendations.md)。
 
-## 📁 結構
+## 專案結構
 
-```
+```text
 better-coding-plan/
-├── README.md                 # 總覽（本檔）
+├── README.md                       # 總覽（本檔）
 ├── docs/
-│   ├── by-country/           # 各國方案詳情（us/cn/jp/kr/in/eu/tw/others）
-│   ├── comparison/           # 跨國比較總表
-│   └── analysis/             # 性價比分析與實際建議
+│   ├── by-country/                 # 各國方案詳情（us/cn/jp/kr/in/eu/tw/others）
+│   ├── comparison/global.md        # 跨國比較總表
+│   └── analysis/recommendations.md # 性價比分析與實際建議
 ├── research/
-│   └── raw/                  # 原始搜尋結果（felo JSON + txt）
+│   ├── raw/                        # felo 原始搜尋結果 JSON
+│   └── official-prices/            # 非 LLM 官方定價快照 JSON
 ├── scripts/
-│   ├── search.sh             # 單筆 felo 搜尋
-│   └── run_searches.sh       # 批次搜尋（節流 + retry 已內建）
-└── updates/                  # 更新紀錄（log）
+│   ├── daily_collect.sh            # 每日輪換收集 + 摘要 + commit/push
+│   ├── fetch_official_prices.sh    # curl 官方定價頁並輸出快照
+│   ├── queries.txt                 # 查詢池：一行一筆「查詢|slug」
+│   ├── run_searches.sh             # 批次 felo 搜尋
+│   └── search.sh                   # 單筆 felo 搜尋
+├── updates/                        # 每日收集紀錄
+└── .pi/skills/better-coding-plan/  # agent 操作說明與排程筆記
 ```
 
-## 🔄 如何持續更新
+## 環境需求與安裝
 
-### 每日自動收集（launchd 排程，每日 08:30）
-
-`~/Library/LaunchAgents/com.eugene.better-coding-plan.plist` 每天自動執行
-`scripts/daily_collect.sh`：
-
-1. 依日期輪換取 `scripts/queries.txt` 內的 6 筆查詢（避免重複與 felo 5/min 限流）
-2. 每次查詢存到 `research/raw/<slug>-daily-<date>.json`
-3. 寫入摘要 `updates/YYYY-MM-DD.md`（含每筆狀態）
-4. 自動 `git commit` + `git push`（SSH 認證）
-
-手動執行：
+本 repo 沒有套件安裝步驟；只需要取得 repo 並準備腳本依賴：
 
 ```bash
-./scripts/daily_collect.sh --dry-run    # 預覽當日查詢
-./scripts/daily_collect.sh --no-push    # 只收集不 push
-./scripts/daily_collect.sh              # 完整收集 + commit + push
-./scripts/daily_collect.sh --date 2026-10-05   # 指定日期（UTC）
+git clone https://github.com/tboydar/better-coding-plan.git
+cd better-coding-plan
 ```
 
-### 深度研究（批次）
+需求：
 
-1. **批次重搜**：編輯 `scripts/queries.txt`（`查詢|slug` 每行一筆），執行
-   ```
-   ./scripts/run_searches.sh scripts/queries.txt
-   ```
-   內建節流（felo 限 5/min per key）與 retry。
-2. **單筆查詢**：`./scripts/search.sh "要搜的話" output-slug`
-3. **整理成文件**：把新結果整理進對應 `docs/by-country/*.md` 與 `docs/comparison/global.md`
-4. **記錄**：在 `updates/` 新增當日 log，更新 README 重點表
-5. **commit & push** → GitHub public repo 自動曝光
+- macOS 環境（每日排程與 `daily_collect.sh` 的日期邏輯以 macOS/BSD `date` 為主）
+- `bash`、`python3`、`curl`
+- Node.js 與 `npx`（用來執行 `@willh/felo-cli`）
+- `timeout` 指令（macOS 可由 coreutils 提供，例如 `brew install coreutils`）
+- 若要執行 felo 搜尋：在環境變數或 `~/.zshrc` 設定 `FELO_API_KEY`
 
-> felo-cli 透過 `~/.zshrc` 的 `FELO_API_KEY` 驗證；本環境已設定。
-> skill：`~/.pi/agent/skills/better-coding-plan/`（含 references/setup.md 疑難排解）
+`~/.zshrc` 範例：
+
+```bash
+export FELO_API_KEY="你的-felo-api-key"
+```
+
+## 使用方式
+
+### 1. 只抓官方價格快照（不使用 LLM）
+
+```bash
+./scripts/fetch_official_prices.sh
+```
+
+輸出：`research/official-prices/YYYY-MM-DD.json`，並在終端機顯示與前一份快照的價格差異。
+
+### 2. 預覽每日輪換查詢
+
+```bash
+./scripts/daily_collect.sh --dry-run
+./scripts/daily_collect.sh --dry-run --date 2026-10-05
+```
+
+### 3. 手動執行每日收集
+
+```bash
+./scripts/daily_collect.sh --no-push   # 收集與寫摘要，但不 commit/push
+./scripts/daily_collect.sh             # 完整流程：收集 + commit + push
+```
+
+注意：完整流程會自動 `git add -A`、commit 並 push 到 `origin main`；測試時請先用 `--dry-run` 或 `--no-push`。
+
+作者本機的 launchd 排程（`~/Library/LaunchAgents/com.eugene.better-coding-plan.plist`，不在 repo 內）設定為每日 08:30 執行。排程安裝與疑難排解見 [.pi/skills/better-coding-plan/setup.md](.pi/skills/better-coding-plan/setup.md)。
+
+### 4. 單筆或批次深入研究
+
+```bash
+./scripts/search.sh "要搜的問題" output-slug
+./scripts/run_searches.sh scripts/queries.txt
+```
+
+`scripts/queries.txt` 格式是一行一筆：
+
+```text
+自然語言查詢|ascii-slug
+```
+
+批次搜尋會消耗 felo 額度；新增查詢前，先確認 slug 不重複且主題確實需要 LLM 搜尋。
+
+### 5. 整理研究成果
+
+1. 把新結果整理進對應 `docs/by-country/*.md`。
+2. 跨國結論更新到 `docs/comparison/global.md`。
+3. 與實際訂閱/用量有關的建議更新到 `docs/analysis/recommendations.md`。
+4. 在 `updates/` 保留每日收集紀錄；重大價格或方案變動再更新本 README 的重點表。
+
+## 常見問題
+
+### 這些價格可直接當購買依據嗎？
+
+不行。價格、額度與方案名稱隨時可能變動，且部分資料來自搜尋摘要或使用者回報；購買前請以官方頁面與實際結帳金額為準。
+
+### 為什麼同時有 `research/raw/` 與 `research/official-prices/`？
+
+`official-prices` 是直接抓官方頁面的非 LLM 快照，適合追蹤標價變動；`raw` 是 felo 搜尋結果，適合補充新方案、地區差異、限制規則與無法由單一定價頁取得的上下文。
+
+### 可以跨區訂閱其他國家的便宜方案嗎？
+
+本 repo 只整理價格差異與風險，不保證跨區訂閱可行或合規。跨區購買可能涉及稅、匯率、支付工具、帳號條款與資料合規，需自行評估。
+
+### 不想讓腳本自動 commit/push 怎麼辦？
+
+使用 `./scripts/daily_collect.sh --no-push`，或先用 `--dry-run` 確認當日輪換到的查詢。
 
 ## 附註
 
 - 所有價格隨時變動，購買前請上官網確認。
-- 中國方案需人民幣支付 + 個人合規考量；跨國訂閱可能加稅/手續費。
-- 本文件內容由 felo 網路搜尋彙整，部分來源為二手報導，價格以官方為準。
+- 中國方案需人民幣支付與個人合規考量；跨國訂閱可能加稅或手續費。
+- 本文件內容由官方頁面快照、felo 網路搜尋與人工整理彙整；部分來源為二手報導，價格以官方為準。
