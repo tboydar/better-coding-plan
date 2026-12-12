@@ -35,6 +35,19 @@
 
 詳細建議見 [docs/analysis/recommendations.md](docs/analysis/recommendations.md)。
 
+## 同樣的 39 美元，先看計費單位
+
+打開 [2026-10-06 的歷史價格快照](https://github.com/tboydar/better-coding-plan/blob/0d0a53016494707891186a8d1a049a635acae64d/research/official-prices/2026-10-06.json)，在 `sites.github-copilot.prices` 搜尋 `$39`。十筆擷取結果中有四筆命中，依相鄰的 `ctx` 文字可以分成兩組。
+
+| 方案 | 計費線索 | 命中次數 |
+| --- | --- | ---: |
+| Copilot Pro+ | 個人方案，每月計費 | 2 |
+| Copilot Enterprise | 按已授予席位逐月計費 | 2 |
+
+同一個數字同時出現在方案說明和比較表。合併資料時，至少保留方案、幣別、週期與單位。若只依金額去重，會把個人與團隊方案混在一起。
+
+從 [9 月 30 日](research/official-prices/2026-09-30.json) 到 [10 月 6 日](research/official-prices/2026-10-06.json) 的七份快照中，每份都抓到這四筆。這個例子可用來檢查重複擷取，當期報價仍須回到方案頁確認。
+
 ## 專案結構
 
 ```text
