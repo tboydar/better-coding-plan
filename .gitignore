@@ -18,3 +18,8 @@ node_modules/
 
 # temp
 /tmp/
+
+.env.*
+!.env.example
+!.env.sample
+.envrc

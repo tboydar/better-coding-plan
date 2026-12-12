@@ -14,7 +14,7 @@ This skill runs a recurring **web-search → summarize → commit → push** pip
 [Tboydar/better-coding-plan](https://github.com/tboydar/better-coding-plan) public repo, which
 tracks AI coding-plan prices/quota/value across countries (US, CN, JP, KR, IN, EU, TW, SG, AU, BR).
 
-The live usage dashboard this project references: **https://dar-llm-usage.pages.dev/**
+Keep live usage dashboards private. Publish only aggregated, anonymized examples.
 
 ## Repo layout
 
